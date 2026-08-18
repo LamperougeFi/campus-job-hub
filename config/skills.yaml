@@ -1,0 +1,288 @@
+# 技能词典 —— 技能图谱与简历匹配的地基，可直接编辑扩充。
+#
+# 字段说明：
+#   name            规范名（统计与展示都用它）
+#   category        所属类别，见下方 categories
+#   aliases         同义写法。纯 ASCII 别名匹配时自动加词边界，
+#                   不会让 "java" 命中 "javascript"。
+#   require_context 短别名（R、C、Go 这类）置 true，
+#                   必须出现在「R语言 / 熟悉R / R、Python」这类上下文里才算命中，
+#                   否则满篇的字母 R 会把统计彻底污染。
+#   weight          稀缺度权重，简历匹配打分用。默认 1.0，越高说明越值钱/越硬。
+
+categories:
+  language: 编程语言
+  frontend: 前端开发
+  backend: 后端与框架
+  database: 数据库
+  bigdata: 大数据
+  ai: 人工智能
+  ai_coding: AI辅助开发
+  datacenter: 数据中心与基础设施
+  industrial: 工业软件与智造
+  energy: 能源电力
+  medical_it: 医疗信息化
+  devops: 云原生与运维
+  testing: 测试与质量
+  mobile: 移动开发
+  embedded: 嵌入式与硬件
+  design: 设计
+  product: 产品与运营
+  data_analysis: 数据分析
+  finance: 金融财会
+  office: 办公与通用工具
+  cert: 证书与语言
+  soft: 软技能
+
+skills:
+  # ---------------- 编程语言 ----------------
+  - {name: Java, category: language, aliases: [java, JAVA], weight: 1.2}
+  - {name: Python, category: language, aliases: [python, py], weight: 1.2}
+  - {name: JavaScript, category: language, aliases: [javascript, js, ecmascript, es6, es2015], weight: 1.1}
+  - {name: TypeScript, category: language, aliases: [typescript, ts], weight: 1.3}
+  - {name: "C++", category: language, aliases: ["c++", cpp, "c plus plus", "c/c++"], weight: 1.3}
+  - {name: "C语言", category: language, aliases: ["c语言", "c 语言"], weight: 1.1}
+  - {name: "C#", category: language, aliases: ["c#", csharp, "c sharp", dotnet, ".net"], weight: 1.1}
+  - {name: Go, category: language, aliases: [golang, "go语言", "go开发"], weight: 1.4}
+  - {name: Rust, category: language, aliases: [rust, "rust语言"], weight: 1.5}
+  - {name: PHP, category: language, aliases: [php], weight: 0.9}
+  - {name: Ruby, category: language, aliases: [ruby, rails], weight: 0.9}
+  - {name: Swift, category: language, aliases: [swift], weight: 1.2}
+  - {name: Kotlin, category: language, aliases: [kotlin], weight: 1.2}
+  - {name: Scala, category: language, aliases: [scala], weight: 1.3}
+  - {name: R, category: language, aliases: ["r语言", "r 语言"], weight: 1.1}
+  - {name: MATLAB, category: language, aliases: [matlab, "matlab仿真"], weight: 1.0}
+  - {name: Shell, category: language, aliases: [shell, bash, "shell脚本", zsh, "shell编程"], weight: 0.9}
+  - {name: Verilog, category: language, aliases: [verilog, "verilog hdl"], weight: 1.4}
+  - {name: VHDL, category: language, aliases: [vhdl], weight: 1.4}
+  - {name: SQL, category: language, aliases: [sql, "sql语句", "sql查询"], weight: 1.1}
+
+  # ---------------- 前端 ----------------
+  - {name: Vue, category: frontend, aliases: ["vue.js", vuejs, vue2, vue3, "vue全家桶"], weight: 1.2}
+  - {name: React, category: frontend, aliases: ["react.js", reactjs, "react hooks"], weight: 1.3}
+  - {name: Angular, category: frontend, aliases: [angular, angularjs], weight: 1.0}
+  - {name: HTML, category: frontend, aliases: [html, html5, "h5"], weight: 0.8}
+  - {name: CSS, category: frontend, aliases: [css, css3, scss, sass, less, tailwind, tailwindcss], weight: 0.8}
+  - {name: Webpack, category: frontend, aliases: [webpack, vite, rollup, "构建工具"], weight: 1.0}
+  - {name: "小程序", category: frontend, aliases: ["微信小程序", "小程序开发", uniapp, "uni-app", taro], weight: 1.1}
+  - {name: Node.js, category: frontend, aliases: ["node.js", nodejs, "node", express, koa, nestjs], weight: 1.2}
+  - {name: "前端工程化", category: frontend, aliases: ["前端工程化", "模块化开发", "组件化"], weight: 1.1}
+  - {name: Electron, category: frontend, aliases: [electron, tauri], weight: 1.1}
+  - {name: "响应式布局", category: frontend, aliases: ["响应式布局", "响应式设计", "移动端适配", "自适应布局"], weight: 0.9}
+
+  # ---------------- 后端与框架 ----------------
+  - {name: Spring, category: backend, aliases: [spring, springboot, "spring boot", springmvc, "spring mvc", springcloud, "spring cloud"], weight: 1.3}
+  - {name: MyBatis, category: backend, aliases: [mybatis, "mybatis-plus", hibernate, jpa], weight: 1.0}
+  - {name: Django, category: backend, aliases: [django, flask, fastapi, tornado], weight: 1.1}
+  - {name: "微服务", category: backend, aliases: ["微服务", "微服务架构", "服务治理", dubbo, "服务拆分"], weight: 1.4}
+  - {name: "消息队列", category: backend, aliases: ["消息队列", kafka, rabbitmq, rocketmq, pulsar, "mq"], weight: 1.3}
+  - {name: gRPC, category: backend, aliases: [grpc, protobuf, thrift, "rpc框架"], weight: 1.2}
+  - {name: "RESTful API", category: backend, aliases: [restful, "rest api", "restful api", "接口设计"], weight: 1.0}
+  - {name: "高并发", category: backend, aliases: ["高并发", "高可用", "高性能架构", "分布式系统", "分布式"], weight: 1.5}
+  - {name: "网络编程", category: backend, aliases: ["网络编程", "tcp/ip", "socket编程", "netty"], weight: 1.2}
+
+  # ---------------- 数据库 ----------------
+  - {name: MySQL, category: database, aliases: [mysql, mariadb], weight: 1.1}
+  - {name: Redis, category: database, aliases: [redis, "缓存中间件"], weight: 1.2}
+  - {name: PostgreSQL, category: database, aliases: [postgresql, postgres, pgsql], weight: 1.2}
+  - {name: MongoDB, category: database, aliases: [mongodb, mongo], weight: 1.1}
+  - {name: Oracle, category: database, aliases: [oracle, "oracle数据库"], weight: 1.0}
+  - {name: Elasticsearch, category: database, aliases: [elasticsearch, "es搜索", elastic, solr, lucene], weight: 1.3}
+  - {name: "数据库优化", category: database, aliases: ["数据库优化", "sql优化", "索引优化", "慢查询"], weight: 1.4}
+  - {name: ClickHouse, category: database, aliases: [clickhouse, doris, "starrocks"], weight: 1.4}
+
+  # ---------------- 大数据 ----------------
+  - {name: Hadoop, category: bigdata, aliases: [hadoop, hdfs, mapreduce], weight: 1.2}
+  - {name: Spark, category: bigdata, aliases: [spark, pyspark, "spark sql"], weight: 1.4}
+  - {name: Flink, category: bigdata, aliases: [flink, "实时计算", "流式计算"], weight: 1.5}
+  - {name: Hive, category: bigdata, aliases: [hive, hbase, impala], weight: 1.2}
+  - {name: "数据仓库", category: bigdata, aliases: ["数据仓库", "数仓", "数仓建模", "维度建模", etl, "数据建模"], weight: 1.3}
+  - {name: "数据治理", category: bigdata, aliases: ["数据治理", "数据质量", "元数据管理"], weight: 1.3}
+
+  # ---------------- 人工智能 ----------------
+  - {name: "机器学习", category: ai, aliases: ["机器学习", "machine learning", "ml算法", "sklearn", "scikit-learn"], weight: 1.5}
+  - {name: "深度学习", category: ai, aliases: ["深度学习", "deep learning", "神经网络", "cnn", "rnn", "lstm"], weight: 1.6}
+  - {name: PyTorch, category: ai, aliases: [pytorch, torch], weight: 1.5}
+  - {name: TensorFlow, category: ai, aliases: [tensorflow, keras], weight: 1.3}
+  - {name: "大模型", category: ai, aliases: ["大模型", llm, "大语言模型", "aigc", "prompt工程", "生成式ai", "微调", "fine-tune", rag], weight: 1.8}
+  - {name: "计算机视觉", category: ai, aliases: ["计算机视觉", "cv算法", opencv, "图像处理", "目标检测", "图像识别"], weight: 1.5}
+  - {name: "自然语言处理", category: ai, aliases: ["自然语言处理", nlp, "文本挖掘", "语义理解", bert, transformer], weight: 1.5}
+  - {name: "推荐系统", category: ai, aliases: ["推荐系统", "推荐算法", "召回排序", "ctr预估"], weight: 1.6}
+  - {name: "语音识别", category: ai, aliases: ["语音识别", "asr", "语音合成", "tts"], weight: 1.4}
+  - {name: "强化学习", category: ai, aliases: ["强化学习", "reinforcement learning"], weight: 1.6}
+
+  # ---------------- AI 辅助开发 ----------------
+  # 2026 年招聘市场上的新兴稀缺项。这类能力在 JD 里的措辞还很不统一
+  # （有的写工具名、有的写"AI辅助编程"、有的直接写 vibe coding），别名要铺得宽一些。
+  - {name: "Vibe Coding", category: ai_coding, weight: 1.8,
+     aliases: ["vibe coding", "vibecoding", "氛围编程", "ai编程", "ai辅助编程", "ai辅助开发",
+               "ai驱动开发", "ai coding", "ai-assisted coding", "ai pair programming", "结对编程ai"]}
+  - {name: "Claude Code", category: ai_coding, weight: 1.8,
+     aliases: ["claude code", "claudecode", "claude-code", "anthropic claude", "claude"]}
+  - {name: "Codex", category: ai_coding, weight: 1.7,
+     aliases: [codex, "openai codex", "code interpreter"]}
+  - {name: "Cursor", category: ai_coding, weight: 1.7,
+     aliases: [cursor, "cursor ide", windsurf, "trae"]}
+  - {name: "GitHub Copilot", category: ai_coding, weight: 1.5,
+     aliases: ["github copilot", copilot, "代码补全"]}
+  - {name: "Agent开发", category: ai_coding, weight: 1.8,
+     aliases: ["agent开发", "智能体", "ai agent", "agent框架", "多智能体", "langchain",
+               "llamaindex", "工作流编排", "mcp", "function calling", "工具调用"]}
+  - {name: "Coze", category: ai_coding, weight: 1.4,
+     aliases: [coze, "扣子", dify, "n8n", "低代码ai", "ai应用搭建"]}
+  - {name: "提示词工程", category: ai_coding, weight: 1.6,
+     aliases: ["提示词工程", "prompt engineering", "prompt工程", "提示工程", "提示词设计"]}
+
+  # ---------------- 数据中心与基础设施 ----------------
+  - {name: "数据中心", category: datacenter, weight: 1.5,
+     aliases: ["数据中心", "data center", "datacenter", idc, "机房", "算力中心", "智算中心",
+               "超算中心", "数据中心基础设施"]}
+  - {name: "DCIM", category: datacenter, weight: 1.7,
+     aliases: [dcim, "动环", "动力环境监控", "动环监控", "基础设施管理", "机房监控"]}
+  - {name: "PUE优化", category: datacenter, weight: 1.6,
+     aliases: [pue, "能效优化", "节能优化", "wue", "制冷优化"]}
+  - {name: "液冷", category: datacenter, weight: 1.7,
+     aliases: ["液冷", "浸没式", "冷板", "风冷", "精密空调", "制冷系统"]}
+  - {name: "UPS供配电", category: datacenter, weight: 1.5,
+     aliases: [ups, "供配电", "不间断电源", "配电系统", "高压直流", "柴发"]}
+  - {name: "运维管理平台", category: datacenter, weight: 1.3,
+     aliases: ["运维管理平台", "智能运维", "aiops", "巡检系统", "告警管理", "容量管理"]}
+
+  # ---------------- 工业软件与智造 ----------------
+  - {name: "工业软件", category: industrial, weight: 1.5,
+     aliases: ["工业软件", "工业互联网", "工业app", "工业操作系统"]}
+  - {name: "MES", category: industrial, weight: 1.5,
+     aliases: [mes, "制造执行系统", aps, wms, "生产管理系统"]}
+  - {name: "数字孪生", category: industrial, weight: 1.6,
+     aliases: ["数字孪生", "digital twin", "虚拟仿真", "孪生建模"]}
+  - {name: "智能制造", category: industrial, weight: 1.4,
+     aliases: ["智能制造", "工业4.0", "灯塔工厂", "柔性制造", "产线数字化"]}
+  - {name: "离线编程", category: industrial, weight: 1.6,
+     aliases: ["离线编程", fastsuite, robotstudio, "机器人仿真", "轨迹规划", "工艺仿真"]}
+  - {name: "SCADA", category: industrial, weight: 1.4,
+     aliases: [scada, dcs, "组态软件", "上位机", "工控"]}
+  - {name: "PLM", category: industrial, weight: 1.4,
+     aliases: [plm, "产品生命周期", cax, "达索", "西门子nx", ptc, "海克斯康"]}
+
+  # ---------------- 能源电力 ----------------
+  - {name: "电力系统", category: energy, weight: 1.3,
+     aliases: ["电力系统", "电网", "新型电力系统", "配电网", "输变电"]}
+  - {name: "能源管理", category: energy, weight: 1.3,
+     aliases: ["能源管理", "综合能源", "能耗管理", "ems", "需求侧响应"]}
+  - {name: "储能", category: energy, weight: 1.5,
+     aliases: ["储能", "电化学储能", "bms", "光储充", "虚拟电厂"]}
+  - {name: "双碳", category: energy, weight: 1.3,
+     aliases: ["双碳", "碳中和", "碳达峰", "碳排放", "绿电", "碳资产"]}
+
+  # ---------------- 医疗信息化 ----------------
+  - {name: "医疗信息化", category: medical_it, weight: 1.4,
+     aliases: ["医疗信息化", "智慧医院", "医院信息化", his, "lis", "pacs", "emr", "电子病历"]}
+  - {name: "医疗AI", category: medical_it, weight: 1.6,
+     aliases: ["医疗ai", "医学影像ai", "临床决策", "cdss", "辅助诊断", "虚拟问诊", "智能问诊"]}
+  - {name: "知识图谱", category: medical_it, weight: 1.5,
+     aliases: ["知识图谱", "knowledge graph", "图数据库", neo4j, "本体建模"]}
+
+  # ---------------- 云原生与运维 ----------------
+  - {name: Linux, category: devops, aliases: [linux, ubuntu, centos, "unix"], weight: 1.0}
+  - {name: Docker, category: devops, aliases: [docker, "容器化", containerd], weight: 1.2}
+  - {name: Kubernetes, category: devops, aliases: [kubernetes, k8s, "容器编排"], weight: 1.5}
+  - {name: Git, category: devops, aliases: [git, github, gitlab, svn, "版本控制"], weight: 0.8}
+  - {name: "CI/CD", category: devops, aliases: ["ci/cd", jenkins, "持续集成", "持续交付", "devops", "gitlab ci"], weight: 1.3}
+  - {name: "云计算", category: devops, aliases: ["云计算", "阿里云", "腾讯云", "华为云", aws, azure, "公有云"], weight: 1.2}
+  - {name: Nginx, category: devops, aliases: [nginx, "负载均衡", "反向代理"], weight: 1.0}
+  - {name: "监控告警", category: devops, aliases: ["监控告警", prometheus, grafana, "链路追踪", "可观测性", elk], weight: 1.2}
+  - {name: "网络安全", category: devops, aliases: ["网络安全", "渗透测试", "安全攻防", "漏洞挖掘", "等保", "信息安全"], weight: 1.4}
+
+  # ---------------- 测试 ----------------
+  - {name: "自动化测试", category: testing, aliases: ["自动化测试", selenium, pytest, appium, "ui自动化", "接口自动化"], weight: 1.2}
+  - {name: "性能测试", category: testing, aliases: ["性能测试", jmeter, loadrunner, "压测", "压力测试"], weight: 1.3}
+  - {name: "测试用例", category: testing, aliases: ["测试用例", "用例设计", "功能测试", "黑盒测试", "白盒测试"], weight: 0.9}
+  - {name: "缺陷管理", category: testing, aliases: ["缺陷管理", "bug跟踪", jira, "禅道"], weight: 0.8}
+
+  # ---------------- 移动开发 ----------------
+  - {name: Android, category: mobile, aliases: [android, "安卓开发", "安卓"], weight: 1.2}
+  - {name: iOS, category: mobile, aliases: [ios, "objective-c", "objectivec", "ios开发"], weight: 1.2}
+  - {name: Flutter, category: mobile, aliases: [flutter, dart, "react native", "跨平台开发"], weight: 1.3}
+  - {name: HarmonyOS, category: mobile, aliases: [harmonyos, "鸿蒙", "鸿蒙开发", arkts], weight: 1.4}
+
+  # ---------------- 嵌入式与硬件 ----------------
+  - {name: "单片机", category: embedded, aliases: ["单片机", stm32, "51单片机", mcu, arduino], weight: 1.1}
+  - {name: "嵌入式Linux", category: embedded, aliases: ["嵌入式linux", "驱动开发", "内核开发", "bsp"], weight: 1.4}
+  - {name: FPGA, category: embedded, aliases: [fpga, "fpga开发", xilinx, altera], weight: 1.5}
+  - {name: "电路设计", category: embedded, aliases: ["电路设计", "原理图设计", "pcb设计", altium, cadence, "硬件设计"], weight: 1.2}
+  - {name: "信号处理", category: embedded, aliases: ["信号处理", "dsp", "数字信号处理", "射频"], weight: 1.3}
+  - {name: "机器人", category: embedded, aliases: ["机器人", ros, "运动控制", "自动化控制", plc], weight: 1.3}
+  - {name: CAD, category: embedded, aliases: [cad, solidworks, "ug", catia, proe, "三维建模", "机械设计"], weight: 1.1}
+
+  # ---------------- 设计 ----------------
+  - {name: Photoshop, category: design, aliases: [photoshop, "ps软件", "adobe photoshop"], weight: 0.9}
+  - {name: Illustrator, category: design, aliases: [illustrator, "ai软件", "adobe illustrator"], weight: 0.9}
+  - {name: Figma, category: design, aliases: [figma, sketch, "xd", "axure", "墨刀"], weight: 1.1}
+  - {name: "UI设计", category: design, aliases: ["ui设计", "界面设计", "视觉设计", "交互设计", "ux"], weight: 1.1}
+  - {name: "平面设计", category: design, aliases: ["平面设计", "海报设计", "品牌设计", "vi设计"], weight: 0.9}
+  - {name: "视频剪辑", category: design, aliases: ["视频剪辑", "pr剪辑", "premiere", "after effects", "ae特效", "达芬奇", "剪映"], weight: 1.0}
+  - {name: "三维动画", category: design, aliases: ["三维动画", "3dmax", "3ds max", maya, blender, c4d, "cinema 4d"], weight: 1.2}
+
+  # ---------------- 产品与运营 ----------------
+  - {name: "需求分析", category: product, aliases: ["需求分析", "需求调研", "需求文档", prd, "竞品分析"], weight: 1.2}
+  - {name: "产品设计", category: product, aliases: ["产品设计", "原型设计", "产品规划", "功能设计"], weight: 1.2}
+  - {name: "项目管理", category: product, aliases: ["项目管理", "敏捷开发", scrum, "pmp", "项目推进"], weight: 1.2}
+  - {name: "用户运营", category: product, aliases: ["用户运营", "社群运营", "用户增长", "拉新促活", "私域运营"], weight: 1.1}
+  - {name: "内容运营", category: product, aliases: ["内容运营", "新媒体运营", "公众号运营", "文案策划", "短视频运营", "小红书运营"], weight: 1.0}
+  - {name: "活动策划", category: product, aliases: ["活动策划", "活动运营", "线下活动"], weight: 0.9}
+  - {name: "数据运营", category: product, aliases: ["数据运营", "运营分析", "ab测试", "abtest"], weight: 1.3}
+  - {name: "市场营销", category: product, aliases: ["市场营销", "市场推广", "品牌推广", "seo", "sem", "信息流投放", "广告投放"], weight: 1.0}
+  - {name: "商务拓展", category: product, aliases: ["商务拓展", "bd", "渠道拓展", "客户开发", "销售能力"], weight: 1.0}
+  - {name: "B端产品", category: product, weight: 1.4,
+     aliases: ["b端产品", "b端", "tob产品", "to b", "企业级产品", "saas产品", "平台产品", "商业化产品"]}
+  - {name: "解决方案", category: product, weight: 1.3,
+     aliases: ["解决方案", "售前", "售前支持", "方案设计", "技术方案", "presales", "solution"]}
+  - {name: "PRD撰写", category: product, weight: 1.2,
+     aliases: ["prd", "prd撰写", "产品需求文档", "mrd", "brd", "需求文档"]}
+  - {name: "数据埋点", category: product, weight: 1.3,
+     aliases: ["数据埋点", "埋点", "埋点方案", "数据采集方案", "指标定义"]}
+  - {name: "用户调研", category: product, weight: 1.1,
+     aliases: ["用户调研", "用户访谈", "客户调研", "需求调研", "用户研究"]}
+  - {name: "产品运营", category: product, weight: 1.1,
+     aliases: ["产品运营", "商业化", "产品增长", "生命周期管理"]}
+
+  # ---------------- 数据分析 ----------------
+  - {name: "数据分析", category: data_analysis, aliases: ["数据分析", "数据挖掘", "指标体系", "业务分析"], weight: 1.3}
+  - {name: "统计学", category: data_analysis, aliases: ["统计学", "统计分析", "假设检验", "回归分析", "概率论"], weight: 1.2}
+  - {name: "可视化", category: data_analysis, aliases: ["数据可视化", "可视化报表", tableau, powerbi, "power bi", "finebi", "帆软", echarts, matplotlib], weight: 1.1}
+  - {name: "Excel建模", category: data_analysis, aliases: ["excel建模", "数据透视表", "vlookup", "excel函数"], weight: 0.9}
+  - {name: Pandas, category: data_analysis, aliases: [pandas, numpy, scipy], weight: 1.2}
+
+  # ---------------- 金融财会 ----------------
+  - {name: "财务分析", category: finance, aliases: ["财务分析", "财务报表", "三大报表", "财报分析"], weight: 1.2}
+  - {name: "会计核算", category: finance, aliases: ["会计核算", "记账", "凭证", "总账", "成本核算"], weight: 1.0}
+  - {name: "审计", category: finance, aliases: ["审计", "内控", "内部审计", "风险控制", "合规审查"], weight: 1.2}
+  - {name: "税务", category: finance, aliases: ["税务", "税务筹划", "纳税申报", "增值税"], weight: 1.1}
+  - {name: "投研", category: finance, aliases: ["投资研究", "行业研究", "投研", "估值建模", "尽职调查", "尽调"], weight: 1.5}
+  - {name: "量化", category: finance, aliases: ["量化交易", "量化策略", "因子挖掘", "高频交易", "策略回测"], weight: 1.7}
+  - {name: "风控建模", category: finance, aliases: ["风控建模", "信用风险", "评分卡", "反欺诈"], weight: 1.4}
+
+  # ---------------- 办公与通用 ----------------
+  - {name: "Office", category: office, aliases: ["office办公", "office软件", "word", "powerpoint", "ppt制作", "wps"], weight: 0.6}
+  - {name: "文档写作", category: office, aliases: ["文档写作", "技术文档", "撰写报告", "公文写作"], weight: 0.8}
+  - {name: "ERP", category: office, aliases: [erp, sap, "用友", "金蝶", "oa系统"], weight: 1.0}
+  - {name: "供应链", category: office, aliases: ["供应链", "采购管理", "物流管理", "仓储管理", "库存管理"], weight: 1.1}
+  - {name: "人力资源", category: office, aliases: ["人力资源", "hr", "招聘管理", "薪酬绩效", "员工关系", "六大模块"], weight: 1.0}
+
+  # ---------------- 证书与语言 ----------------
+  - {name: "英语四六级", category: cert, aliases: ["英语四级", "英语六级", "cet-4", "cet-6", "cet4", "cet6", "四六级"], weight: 0.9}
+  - {name: "英语口语", category: cert, aliases: ["英语口语", "口语流利", "英语流利", "雅思", "托福", "商务英语"], weight: 1.2}
+  - {name: "日语", category: cert, aliases: ["日语", "n1", "n2", "日语能力"], weight: 1.2}
+  - {name: "CPA", category: cert, aliases: [cpa, "注册会计师", "acca", "cfa", "frm"], weight: 1.5}
+  - {name: "法律职业资格", category: cert, aliases: ["法律职业资格", "法考", "司法考试"], weight: 1.5}
+  - {name: "教师资格证", category: cert, aliases: ["教师资格证", "教资"], weight: 1.0}
+
+  # ---------------- 软技能 ----------------
+  - {name: "沟通能力", category: soft, aliases: ["沟通能力", "沟通协调", "表达能力", "跨部门沟通"], weight: 0.5}
+  - {name: "团队协作", category: soft, aliases: ["团队协作", "团队合作", "协作能力", "团队意识"], weight: 0.5}
+  - {name: "学习能力", category: soft, aliases: ["学习能力", "自学能力", "快速学习"], weight: 0.5}
+  - {name: "抗压能力", category: soft, aliases: ["抗压能力", "承压能力", "抗压性"], weight: 0.4}
+  - {name: "责任心", category: soft, aliases: ["责任心", "责任感", "敬业"], weight: 0.4}
+  - {name: "逻辑思维", category: soft, aliases: ["逻辑思维", "逻辑能力", "分析能力", "结构化思维"], weight: 0.7}
+  - {name: "创新能力", category: soft, aliases: ["创新能力", "创新意识", "创造力"], weight: 0.5}
+  - {name: "领导力", category: soft, aliases: ["领导力", "带团队", "管理能力", "组织能力"], weight: 0.8}

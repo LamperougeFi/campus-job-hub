@@ -1,0 +1,13 @@
+# 运行依赖
+fastapi>=0.110
+uvicorn[standard]>=0.27
+httpx>=0.26
+lxml>=5.0
+PyYAML>=6.0
+
+# 可选：简历导出 Word。没装也能跑，导出按钮会提示安装命令，Markdown 导出照常可用。
+python-docx>=1.1
+
+# 说明：
+# 数据库用 Python 标准库自带的 sqlite3，没有 ORM 依赖。
+# 前端零依赖：不引任何 CDN，图表全部手绘 SVG，断网可用。

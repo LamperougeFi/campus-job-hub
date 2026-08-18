@@ -1,0 +1,286 @@
+# ============================================================================
+# 数据源配置
+# ============================================================================
+# 站点差异全在这个文件里，代码不需要改。接口改版时改这里的 url / 字段路径即可。
+#
+# ⚠️ 先读这段再启用任何商业站点 ⚠️
+#
+# 下面 zhipin / zhilian / job51 三个源默认 enabled: false，需要你手动打开。
+# 打开之前请确认你清楚以下几点：
+#
+#   1. 这三个站的 robots.txt 均禁止抓取岗位页，其用户协议也普遍禁止未授权采集。
+#      本工具会在采集前检查 robots 并如实告警（robots_mode: warn），但不会替你做决定。
+#   2. 它们都需要登录态。请你自己在浏览器登录后，从 DevTools → Network 里复制
+#      Cookie 整行，存到 config/cookies/<源名>.txt。本工具不会、也不应该替你登录。
+#   3. 本工具不含任何风控绕过能力（无验证码识别、无签名逆向、无指纹伪造、无代理池）。
+#      一旦对方返回验证页，采集会立即停止并告诉你原因。这是有意为之。
+#   4. 采集到的数据仅建议用于个人求职分析与学习研究。对外分发、商业使用、
+#      或二次公开发布岗位数据，可能涉及侵权与不正当竞争，请自行评估。
+#   5. 接口路径与字段名是这些站点最常变动的部分。下面的配置基于公开可观察的接口
+#      结构编写，**大概率需要你按当前实际响应做微调**——调法见 README「接口对不上怎么办」。
+#
+# 速率：min_interval 默认 4-6 秒。调低它只会更快触发风控，且加重对方服务器负担。
+# ============================================================================
+
+sources:
+
+  # --------------------------------------------------------------------
+  # 自检数据集：本地生成，不联网。用于验证系统是否装对、以及功能演示。
+  # --------------------------------------------------------------------
+  - name: selftest
+    display_name: 自检数据集（本地生成·非真实岗位）
+    type: selftest
+    enabled: true
+    requires_cookie: false
+    robots_mode: "off"        # 必须加引号，YAML 1.1 会把裸 off 解析成布尔 false
+    notes: >-
+      不联网，按真实市场规律（一线城市溢价、算法岗高于测试岗、学历阶梯、校招占比）
+      本地生成岗位。图表形态可信，但每一条岗位都是编的，不可用于实际求职决策。
+    request:
+      page_size: 60           # 每「页」生成 60 条
+
+  # --------------------------------------------------------------------
+  # 目标方向样本集：逐条手工构造，用于验证「岗位雷达」的打分规则
+  # --------------------------------------------------------------------
+  - name: selftest_target
+    display_name: 目标方向样本集（本地生成·非真实岗位）
+    type: target_sample
+    enabled: true
+    requires_cookie: false
+    robots_mode: "off"
+    notes: >-
+      按 config/profile.yaml 的画像方向手工构造的十余条岗位，每条对应一条打分规则
+      （择业期四档、六类负向扣分、地点硬排除）。跑一次雷达即可看出规则是否全部生效。
+      公司名取自真实企业以便对照，但岗位与 JD 全部为虚构样例，不可用于投递决策。
+
+  # --------------------------------------------------------------------
+  # BOSS 直聘
+  # --------------------------------------------------------------------
+  - name: zhipin
+    display_name: BOSS直聘
+    type: json_api
+    enabled: false
+    requires_cookie: true
+    robots_mode: warn
+    timeout: 20
+    retries: 1
+    rate_limit:
+      min_interval: 6.0     # BOSS 风控最严，间隔给足
+      jitter: 3.0
+    notes: >-
+      需要登录 Cookie（含 __zp_stoken__）。该 token 有效期短，风控触发频繁，
+      属于三个源里最容易失败的一个。失败时请重新登录并复制新 Cookie。
+    headers:
+      Referer: "https://www.zhipin.com/web/geek/job"
+      Accept: "application/json, text/plain, */*"
+      X-Requested-With: "XMLHttpRequest"
+    request:
+      url: "https://www.zhipin.com/wapi/zpgeek/search/joblist.json"
+      method: GET
+      params:
+        scene: "1"
+        query: "{keyword}"
+        city: "{city_code}"
+        page: "{page}"
+        pageSize: "30"
+    response:
+      items_path: "zpData.jobList"
+      total_path: "zpData.totalCount"
+      url_prefix: "https://www.zhipin.com/job_detail/"
+      fields:
+        source_job_id: [encryptJobId, jobId]
+        title: jobName
+        company: brandName
+        salary: salaryDesc
+        city: cityName
+        district: areaDistrict
+        education: jobDegree
+        experience: jobExperience
+        industry: brandIndustry
+        company_size: brandScaleName
+        company_type: brandStageName
+        benefits: welfareList
+        description: [jobLabels, skills]
+        url: encryptJobId
+    city_codes:
+      北京: "101010100"
+      上海: "101020100"
+      广州: "101280100"
+      深圳: "101280600"
+      杭州: "101210100"
+      成都: "101270100"
+      南京: "101190100"
+      武汉: "101200100"
+      西安: "101110100"
+      苏州: "101190400"
+      长沙: "101250100"
+      合肥: "101220100"
+      天津: "101030100"
+      重庆: "101040100"
+      青岛: "101120200"
+    default_city_code: "100010000"   # 全国
+
+  # --------------------------------------------------------------------
+  # 智联招聘
+  # --------------------------------------------------------------------
+  - name: zhilian
+    display_name: 智联招聘
+    type: json_api
+    enabled: false
+    requires_cookie: true
+    robots_mode: warn
+    rate_limit:
+      min_interval: 5.0
+      jitter: 2.5
+    notes: >-
+      智联接口版本较多（fe-api / i.zhaopin 两套并存），若返回结构对不上，
+      请照 README 的方法在浏览器里抓一次真实响应，据此改 items_path 与 fields。
+    headers:
+      Referer: "https://sou.zhaopin.com/"
+    request:
+      url: "https://fe-api.zhaopin.com/c/i/sou"
+      method: GET
+      params:
+        start: "{offset}"
+        pageSize: "{page_size}"
+        cityId: "{city_code}"
+        kw: "{keyword}"
+        kt: "3"
+        _v: "0.12345678"
+    response:
+      items_path: "data.results"
+      total_path: "data.numFound"
+      fields:
+        source_job_id: [number, jobId]
+        title: [jobName, jobTitle]
+        company: company.name
+        salary: salary
+        city: city.display
+        education: eduLevel.name
+        experience: workingExp.name
+        industry: company.industry.name
+        company_size: company.size.name
+        company_type: company.type.name
+        job_nature: jobType.display
+        description: [jobSummary, welfare]
+        benefits: welfare
+        publish_date: updateDate
+        url: [positionURL, jobUrl]
+    city_codes:
+      北京: "530"
+      上海: "538"
+      广州: "763"
+      深圳: "765"
+      杭州: "653"
+      成都: "801"
+      南京: "635"
+      武汉: "736"
+      西安: "854"
+      苏州: "639"
+      长沙: "749"
+      合肥: "599"
+      天津: "531"
+      重庆: "551"
+      青岛: "702"
+    default_city_code: "489"        # 全国
+
+  # --------------------------------------------------------------------
+  # 前程无忧 51job
+  # --------------------------------------------------------------------
+  - name: job51
+    display_name: 前程无忧 51job
+    type: json_api
+    enabled: false
+    requires_cookie: true
+    robots_mode: warn
+    rate_limit:
+      min_interval: 5.0
+      jitter: 2.0
+    notes: >-
+      三个源里接口结构最稳定的一个，通常也最容易跑通。仍然需要登录 Cookie。
+    headers:
+      Referer: "https://we.51job.com/pc/search"
+      Accept: "application/json, text/plain, */*"
+    request:
+      url: "https://we.51job.com/api/job/search-pc"
+      method: GET
+      params:
+        api_key: "51job"
+        searchType: "2"
+        keyword: "{keyword}"
+        jobArea: "{city_code}"
+        pageNum: "{page}"
+        pageSize: "{page_size}"
+        sortType: "0"
+        source: "1"
+        pageCode: "sou|sou|soulb"
+    response:
+      items_path: "resultbody.job.items"
+      total_path: "resultbody.job.totalcount"
+      fields:
+        source_job_id: [jobId, jobid]
+        title: jobName
+        company: [fullCompanyName, companyName]
+        salary: provideSalaryString
+        city: jobAreaString
+        district: jobAreaLevelDetail.districtString
+        education: degreeString
+        experience: workYearString
+        industry: industryType1Str
+        company_size: companySizeString
+        company_type: companyTypeString
+        job_nature: jobTypeString
+        description: [jobDescribe, jobTags]
+        benefits: jobTags
+        publish_date: issueDateString
+        url: jobHref
+    city_codes:
+      北京: "010000"
+      上海: "020000"
+      广州: "030200"
+      深圳: "040000"
+      杭州: "080200"
+      成都: "090200"
+      南京: "070200"
+      武汉: "180200"
+      西安: "200200"
+      苏州: "070300"
+      长沙: "190200"
+      合肥: "150200"
+      天津: "050000"
+      重庆: "060000"
+      青岛: "120300"
+    default_city_code: "000000"     # 全国
+
+  # --------------------------------------------------------------------
+  # 通用 HTML 适配器示例
+  # --------------------------------------------------------------------
+  # 用来对接高校就业网、公共就业服务平台这类结构简单的静态列表页。
+  # 把 url 和 xpath 换成目标站点的即可，无需写代码。
+  - name: generic_html_example
+    display_name: 通用HTML示例（需自行填写规则）
+    type: html
+    enabled: false
+    requires_cookie: false
+    robots_mode: strict          # 通用源默认严格遵守 robots
+    rate_limit:
+      min_interval: 4.0
+      jitter: 2.0
+    notes: >-
+      模板示例，直接启用不会有结果。请把 request.url 与 response 下的 xpath
+      改成目标站点的实际结构。用浏览器「检查元素 → 复制 XPath」即可拿到。
+    request:
+      url: "https://example.edu.cn/jobs/list?page={page}&kw={keyword}"
+      method: GET
+    response:
+      item_xpath: "//div[@class='job-item']"
+      url_prefix: "https://example.edu.cn"
+      fields:
+        title: ".//h3[@class='job-title']/text()"
+        company: ".//span[@class='company']/text()"
+        salary: ".//span[@class='salary']/text()"
+        city: ".//span[@class='location']/text()"
+        education: ".//span[@class='edu']/text()"
+        description: ".//div[@class='job-desc']//text()"
+        url: ".//a/@href"
+        publish_date: ".//span[@class='date']/text()"

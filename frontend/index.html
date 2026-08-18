@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园招聘信息聚合分析平台</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎓</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <div class="logo-mark">校</div>
+      <div>校园招聘聚合分析<small>面向中国大学生的求职数据平台</small></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="radar">岗位雷达</button>
+      <button class="tab" data-view="workbench">生成工作台</button>
+      <button class="tab" data-view="library">项目库</button>
+      <button class="tab" data-view="search">岗位搜索</button>
+      <button class="tab" data-view="market">市场分析</button>
+      <button class="tab" data-view="skills">技能图谱</button>
+      <button class="tab" data-view="match">简历匹配</button>
+      <button class="tab" data-view="crawl">采集控制台</button>
+      <!-- 「个人中心」不占顶栏位置：右上角用户菜单里已有入口，
+           而九个标签在 1180px 以下必然溢出，导航被挤掉比少一个入口更糟。 -->
+    </nav>
+    <div class="topstat" id="topstat"></div>
+    <div class="userbox" id="userbox"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ==================== 岗位雷达 ==================== -->
+<section class="view active" id="view-radar">
+  <div id="radar-profile"></div>
+  <div class="kpis" id="radar-counts"></div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <h3>招聘节点日历</h3>
+        <span class="sub">国企秋招错过就是一年</span>
+      </div>
+      <div class="card-body" id="radar-timeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>岗位池的主要问题</h3>
+        <span class="sub">按扣分项统计，看清时间浪费在哪</span>
+      </div>
+      <div class="card-body" id="radar-flags"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>扫描结果</h3>
+      <div class="btn-row">
+        <label class="switch" style="padding:0"><input type="checkbox" id="radar-excluded" checked><span>显示已排除</span></label>
+        <button class="btn ghost sm" id="radar-reload">重载画像</button>
+        <button class="btn sm" id="radar-rescan">重新扫描</button>
+      </div>
+    </div>
+    <div class="card-body" id="radar-list">
+      <div class="loading"><span class="spin"></span>扫描中</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 生成工作台 ==================== -->
+<section class="view" id="view-workbench">
+  <div id="wb-status"></div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>生成设置</h3>
+      <span class="sub">先在「岗位雷达」筛出目标，这里只列 A/B 档</span>
+    </div>
+    <div class="card-body">
+      <div class="searchbar">
+        <select class="input" id="wb-job" style="flex:2"></select>
+        <select class="input" id="wb-kind" style="width:auto;min-width:150px">
+          <option value="resume">定制简历</option>
+          <option value="greeting">开场语（打招呼）</option>
+          <option value="cover_letter">求职信</option>
+          <option value="interview">面试准备</option>
+          <option value="analysis">JD 分析</option>
+          <option value="proposals">补齐项目提案</option>
+        </select>
+        <button class="btn" id="wb-run">生成</button>
+        <button class="btn ghost" id="wb-run-fresh" title="忽略缓存重新生成">重新生成</button>
+      </div>
+      <p class="hint" id="wb-hint"></p>
+    </div>
+  </div>
+
+  <div id="wb-result">
+    <div class="empty"><div class="big">✍️</div>
+      选一个岗位，点「生成」<br>
+      <span class="muted">左侧 JD、中间生成结果、右侧事实溯源，三栏对照着看</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 项目库 ==================== -->
+<section class="view" id="view-library">
+  <div id="lib-profile"></div>
+  <div class="split">
+    <aside class="card filters">
+      <div class="card-head">
+        <h3>项目列表</h3>
+        <button class="btn sm" id="lib-new">＋ 新建</button>
+      </div>
+      <div class="card-body" id="lib-list">
+        <div class="loading"><span class="spin"></span>加载中</div>
+      </div>
+    </aside>
+    <main>
+      <div class="card">
+        <div class="card-head">
+          <h3 id="lib-form-title">编辑项目</h3>
+          <div class="btn-row">
+            <button class="btn ghost sm" id="lib-delete">删除</button>
+            <button class="btn sm" id="lib-save">保存</button>
+          </div>
+        </div>
+        <div class="card-body" id="lib-form"></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ==================== 个人中心 ==================== -->
+<section class="view" id="view-account">
+  <div class="kpis" id="acct-kpis"></div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <h3>个人档案</h3>
+        <span class="sub">简历生成时的抬头与联系方式</span>
+      </div>
+      <div class="card-body" id="acct-me"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>求职画像</h3>
+        <span class="sub">决定岗位雷达怎么给你打分</span>
+      </div>
+      <div class="card-body" id="acct-profile"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>教育与经历</h3>
+      <span class="sub">项目库之外的事实来源，AI 只能引用这里已有的内容</span>
+    </div>
+    <div class="card-body" id="acct-history"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>我的简历</h3>
+      <span class="sub">在「生成工作台」按岗位生成，这里归档与导出</span>
+    </div>
+    <div class="card-body" id="acct-resumes"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>补齐项目</h3>
+      <span class="sub">把技能缺口做成作品集；做完后转入项目库才会进简历</span>
+    </div>
+    <div class="card-body" id="acct-props"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>账号与数据</h3>
+      <span class="sub">数据只存在本机 data/jobs.db</span>
+    </div>
+    <div class="card-body" id="acct-danger"></div>
+  </div>
+</section>
+
+<!-- ==================== 岗位搜索 ==================== -->
+<section class="view" id="view-search">
+  <div class="split">
+    <aside class="card filters">
+      <div class="card-head">
+        <h3>筛选条件</h3>
+        <button class="btn ghost sm" id="btn-reset">重置</button>
+      </div>
+      <div class="card-body" id="filter-panel">
+        <div class="loading"><span class="spin"></span>加载中</div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="searchbar">
+        <input class="input" id="q" placeholder="搜索岗位、公司、技能…（支持「后端」「实习」等两字词）" autocomplete="off">
+        <select class="input" id="sort"></select>
+        <button class="btn" id="btn-search">搜索</button>
+      </div>
+      <div class="resbar" id="resbar"></div>
+      <div class="joblist" id="joblist"></div>
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+</section>
+
+<!-- ==================== 市场分析 ==================== -->
+<section class="view" id="view-market">
+  <div class="notice info" id="market-scope"></div>
+  <div class="kpis" id="market-kpis"></div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <h3>薪资分布</h3>
+        <span class="sub">已排除实习岗（日薪折算后不可比）</span>
+      </div>
+      <div class="card-body"><div class="chart" id="c-hist"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>学历薪资阶梯</h3>
+        <span class="sub">柱=中位数，浅色区间=P25~P75</span>
+      </div>
+      <div class="card-body"><div class="chart" id="c-edu"></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>分维度薪资对比</h3>
+      <select class="input" id="salary-group" style="width:auto">
+        <option value="city">按城市</option>
+        <option value="industry">按行业</option>
+        <option value="company_type">按公司性质</option>
+        <option value="education">按学历</option>
+        <option value="job_nature">按工作性质</option>
+      </select>
+    </div>
+    <div class="card-body">
+      <div class="chart" id="c-salary"></div>
+      <p class="hint" id="salary-note"></p>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <h3>城市：岗位量 × 薪资</h3>
+        <span class="sub">圆点大小 = 校招岗数量</span>
+      </div>
+      <div class="card-body"><div class="chart" id="c-city"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>岗位发布趋势</h3><span class="sub">按周统计</span></div>
+      <div class="card-body">
+        <div class="chart" id="c-trend"></div>
+        <div class="legend">
+          <span><i style="background:var(--c1)"></i>全部岗位</span>
+          <span><i style="background:var(--c2)"></i>校招岗位</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-head"><h3>校招构成</h3></div>
+      <div class="card-body" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <div class="chart" id="c-campus" style="flex:none"></div>
+        <div style="flex:1;min-width:190px" id="campus-legend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>校招岗位量 TOP 企业</h3></div>
+      <div class="card-body"><div class="tablewrap" id="t-companies"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 技能图谱 ==================== -->
+<section class="view" id="view-skills">
+  <div class="notice info" id="skills-scope"></div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>技能热度与含金量</h3>
+      <span class="sub">「出现频率」和「值多少钱」是两件事，一起看才有决策价值</span>
+    </div>
+    <div class="card-body">
+      <div class="tablewrap" id="t-skills"></div>
+      <div class="sep"></div>
+      <div id="skills-side"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>技能共现网络</h3>
+      <span class="sub">连线越粗越常被一起要求 —— 这就是市场认可的技术栈组合</span>
+    </div>
+    <div class="card-body">
+      <div class="chart" id="c-network"></div>
+      <div class="legend" id="network-legend"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>不同方向的技能要求对比</h3>
+      <span class="sub">想转方向时，先看清目标方向在要什么</span>
+    </div>
+    <div class="card-body" id="track-grid"></div>
+  </div>
+</section>
+
+<!-- ==================== 简历匹配 ==================== -->
+<section class="view" id="view-match">
+  <div class="split">
+    <aside class="card filters">
+      <div class="card-head"><h3>你的简历</h3></div>
+      <div class="card-body">
+        <div class="fgroup">
+          <div class="flabel">粘贴简历纯文本</div>
+          <textarea class="input" id="resume" rows="14" placeholder="把简历内容粘进来即可（纯文本）。&#10;&#10;系统会从中识别你的技能、学历与经验，&#10;再与岗位库逐条比对打分。&#10;&#10;内容全程只在本机处理，不会上传到任何外部服务。"></textarea>
+          <p class="hint">建议包含：专业技能、项目经历、学历、获奖情况。写得越具体，匹配越准。</p>
+        </div>
+        <div class="fgroup">
+          <div class="flabel">期望城市（可多选）</div>
+          <div class="chips" id="match-cities"></div>
+        </div>
+        <div class="fgroup">
+          <div class="flabel">岗位范围</div>
+          <label class="switch"><input type="checkbox" id="m-campus" checked><span>仅校招/实习岗（推荐）</span></label>
+          <label class="switch"><input type="checkbox" id="m-intern"><span>只看实习岗</span></label>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-match" style="flex:1">开始匹配</button>
+          <button class="btn ghost" id="btn-demo">填入示例</button>
+        </div>
+      </div>
+    </aside>
+    <main id="match-result">
+      <div class="empty">
+        <div class="big">📄</div>
+        在左侧粘贴简历后点击「开始匹配」<br>
+        <span class="muted">系统会给出匹配度评分、命中技能、技能缺口与补齐优先级</span>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ==================== 采集控制台 ==================== -->
+<section class="view" id="view-crawl">
+  <div class="notice warn">
+    <b>采集商业招聘站点前，请先了解这几件事：</b><br>
+    1. BOSS直聘 / 智联招聘 / 前程无忧的 <code>robots.txt</code> 均禁止抓取岗位页，其用户协议也普遍禁止未授权采集。本工具会在采集前检查 robots 并如实告警，但不会替你做决定。<br>
+    2. 这三个源都需要<b>你自己的登录 Cookie</b>：浏览器登录后打开 DevTools → Network，复制任意请求的 Cookie 整行，存到 <code>config/cookies/&lt;源名&gt;.txt</code>。<br>
+    3. 本工具<b>不含任何风控绕过能力</b>——没有验证码识别、没有签名逆向、没有指纹伪造、没有代理池。一旦对方返回验证页，采集会立即停止并说明原因。<br>
+    4. 采集到的数据建议仅用于个人求职分析与学习研究。对外分发或商业使用可能涉及侵权，请自行评估。<br>
+    5. 默认限速 4–6 秒一次请求。调低只会更快触发风控，且加重对方服务器负担。
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <h3>粘贴岗位链接入库</h3>
+      <span class="sub">最省事的入口 —— 一个爬虫都不用配也能用</span>
+    </div>
+    <div class="card-body">
+      <p class="hint" style="margin-top:0">
+        在浏览器里看到合适的岗位，把链接粘进来即可。系统会尽力解析岗位名、公司与 JD 正文，
+        解析不出的字段留空待你补全 —— <b>绝不会因为解析失败就把岗位丢掉</b>。
+        登录墙站点（猎聘、BOSS）抓不到内容时，直接把 JD 正文复制到下面的手动区。
+      </p>
+      <textarea class="input" id="inbox-urls" rows="3"
+        placeholder="一行一个链接，支持批量：&#10;https://careers.example.com/job/123&#10;https://we.51job.com/job/456"></textarea>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn" id="inbox-run">入库</button>
+        <button class="btn ghost" id="inbox-manual-toggle">手动录入 JD</button>
+        <label class="switch" style="margin-left:auto">
+          <input type="checkbox" id="inbox-robots" checked><span>遵守 robots.txt</span>
+        </label>
+      </div>
+      <div id="inbox-manual" style="display:none;margin-top:12px">
+        <div class="grid grid-2" style="gap:10px">
+          <input class="input" id="inbox-title" placeholder="岗位名称（必填）">
+          <input class="input" id="inbox-company" placeholder="公司名称">
+          <input class="input" id="inbox-city" placeholder="城市，如 上海·浦东新区">
+          <input class="input" id="inbox-salary" placeholder="薪资原文，如 20-30K·14薪">
+        </div>
+        <textarea class="input" id="inbox-desc" rows="6" style="margin-top:10px"
+          placeholder="把 JD 正文粘到这里。登录墙站点抓不到内容时，这是唯一可行的路。"></textarea>
+      </div>
+      <div id="inbox-result" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:16px" id="source-list"></div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>采集运行记录</h3>
+      <button class="btn ghost sm" id="btn-refresh-runs">刷新</button>
+    </div>
+    <div class="card-body runs" id="runs"></div>
+  </div>
+</section>
+
+</div>
+
+<!-- 岗位详情弹层 -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div id="modal-title"></div>
+      <button class="close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/static/charts.js"></script>
+<script src="/static/account.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/account_view.js"></script>
+<script src="/static/workbench.js"></script>
+</body>
+</html>

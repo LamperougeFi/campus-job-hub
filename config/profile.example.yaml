@@ -1,0 +1,230 @@
+# ============================================================
+# 求职者画像与匹配规则
+#
+# 这是配置模板。复制为 config/profile.yaml 后按自己的情况修改。
+#    profile.yaml 含个人信息，已在 .gitignore 中排除，不会被提交。
+#
+# 改这个文件即可调整匹配逻辑，无需改动任何代码。
+# ============================================================
+
+meta:
+  owner: 你的名字
+  generated_at: "2026-08-13"
+  version: 2
+
+# ------------------------------------------------------------
+# 一、基本画像
+# ------------------------------------------------------------
+candidate:
+  education:
+    - degree: MSc
+      major: 你的专业
+      school: 你的学校（境外院校请写全称，用于识别留学背景）
+      country: UK
+      period: "2023-09 ~ 2025-07"
+      gpa: "你的GPA"
+    - degree: BSc
+      major: 计算机信息科学 (Computer Information Science)
+      school: 你的学校（境外院校请写全称，用于识别留学背景）
+      country: UK
+      period: "2018-09 ~ 2022-06"
+      gpa: "你的GPA"
+
+  education_rank: 3              # 0不限 1大专 2本科 3硕士 4博士
+
+  # ---- 择业期判定的关键字段 ----
+  diploma_year: 2025             # 毕业证落款年度
+  graduation_date: "2025-07"     # 毕业年月，用于判断境外时间区间是否覆盖
+  graduate_window_until: 2027    # 落款年度 + 2（沪人社就〔2024〕309号口径）
+  overseas_graduate: true        # 境外院校毕业生，多数企业单设更宽的毕业时间区间
+  credential_report_ready: true  # 《国外学历学位认证书》已办妥 → 网申必填项已就绪
+
+  language:
+    ielts: 6.5
+    english_working: true
+
+  experience:
+    total_fulltime_years: 1.0    # 截至 2026-08 的全职年限，随时间更新
+    current:
+      title: AI产品经理
+      domain: DCIM / 动环监控 / 数据中心基础设施
+      city: 深圳
+      since: "2026-01"
+
+  # ---- 能力亮点：会在匹配理由中被优先引用 ----
+  highlights:
+    - Vibe Coding
+    - Claude Code
+    - DCIM
+    - 数据中心
+    - B端产品
+
+  skills:
+    ai_coding: [Vibe Coding, Claude Code, Codex, Coze, 提示词工程]
+    domain: [DCIM, 数据中心, PUE优化, 液冷, UPS供配电, 工业软件, 数字孪生, 智能制造, 离线编程]
+    pm: [需求分析, 产品设计, B端产品, PRD撰写, 数据埋点, 用户调研, 解决方案]
+    tech: [Python, C++, Java, SQL]
+    tools: [飞书, Axure, Figma, 墨刀, Excel]
+    medical: [医疗AI, 知识图谱]
+
+# ------------------------------------------------------------
+# 二、硬性过滤
+# ------------------------------------------------------------
+hard_filters:
+  cities_allowed: [上海]
+  cities_nearby_tolerable: []      # 留空 = 不接受异地
+  min_salary_monthly: 12000        # 由留学生落户社保基数倒推，低于此线重罚
+  max_exp_required_years: 3
+
+  exclude_keywords_dispatch:
+    - 劳务派遣
+    - 派遣至
+    - 人力资源有限公司签订
+    - 劳务外包
+    - 业务外包
+    - 服务外包
+    - 外协
+    - 第三方用工
+    - 项目制用工
+    - 非在册
+
+  exclude_keywords_overseas:
+    - 海外出差
+    - 国外出差
+    - 出国
+    - 海外派驻
+    - 外派
+    - 常驻海外
+    - 海外项目
+    - 驻外
+    - overseas assignment
+    - international travel
+    - relocation abroad
+
+  exclude_keywords_wrong_role:
+    - 运维工程师
+    - 弱电工程师
+    - 暖通工程师
+    - 空调工程师
+    - 电气工程师
+    - 值班
+    - 倒班
+    - 驻场
+    - 机房巡检
+    - 施工
+    - 电话销售
+    - 渠道销售
+    - 保险
+    - 中介
+    - 培训顾问
+
+  exclude_keywords_intern:
+    - 实习生
+    - 兼职
+    - 日结
+
+# ------------------------------------------------------------
+# 三、职能关键词（岗位名匹配，分三档）
+# ------------------------------------------------------------
+role_keywords:
+  tier1:
+    - AI产品经理
+    - 数据中心产品经理
+    - DCIM产品经理
+    - 动环产品经理
+    - 工业软件产品经理
+    - 智能制造产品经理
+    - 数字化产品经理
+    - B端产品经理
+    - Product Manager
+    - Product Owner
+    - Technical Product Manager
+  tier2:
+    - 产品经理
+    - 解决方案经理
+    - 解决方案架构师
+    - 售前解决方案
+    - 售前顾问
+    - 产品专员
+    - 产品策划
+    - Solution Manager
+    - Presales
+    - Solution Architect
+  tier3:
+    - 数字化转型
+    - 信息化管理
+    - 数字化专员
+    - 项目经理
+    - 项目专员
+    - 需求分析师
+    - 业务分析师
+    - Business Analyst
+    - 管培生
+    - 储备干部
+
+# ------------------------------------------------------------
+# 四、行业关键词（JD 正文匹配）
+# ------------------------------------------------------------
+industry_keywords:
+  datacenter:
+    weight: 1.0
+    terms: [数据中心, IDC, DCIM, 动环, 动力环境监控, 机房, PUE, 液冷, UPS,
+            精密空调, 智算中心, 算力中心, data center]
+  industrial_software:
+    weight: 0.9
+    terms: [工业软件, 工业互联网, MES, 数字孪生, 智能制造, 离线编程, 仿真,
+            工业机器人, 自动化, SCADA, PLM]
+  energy_power:
+    weight: 0.8
+    terms: [电力, 电网, 能源管理, 综合能源, 新型电力系统, 储能, 双碳]
+  medical_it:
+    weight: 0.7
+    terms: [医疗信息化, 医疗AI, 智慧医院, 电子病历, HIS, 知识图谱, 临床决策]
+  enterprise_digital:
+    weight: 0.6
+    terms: [数字化转型, 智慧城市, 智慧园区, 中台, 大数据平台, SaaS]
+
+# ------------------------------------------------------------
+# 五、公司类型识别
+# ------------------------------------------------------------
+company_type_hints:
+  soe_central:    [央企, 中国电科, 国家电网, 中国商飞, 中船, 航天, 中电科, 宝武]
+  soe_local:      [市国资委, 上海国资, 国有企业, 集团有限公司, 城投, 仪电, 临港]
+  foreign:        [施耐德, 维谛, Vertiv, 伊顿, ABB, 西门子, 霍尼韦尔, 江森自控,
+                   台达, 罗格朗, 达索, PTC, 海克斯康, 罗克韦尔]
+  listed_private: [股份有限公司, 上市, 卫宁健康, 联影, 万国数据, 微创]
+
+# ------------------------------------------------------------
+# 六、打分权重
+# ------------------------------------------------------------
+scoring:
+  weights:
+    role_match: 25
+    industry_match: 20
+    graduate_window: 20
+    experience_fit: 15
+    company_type: 10
+    location: 10
+
+  role_scores:     {tier1: 25, tier2: 18, tier3: 10, none: 0}
+  graduate_scores: {strong: 20, overseas_covered: 20, campus_generic: 12, social: 0}
+  experience_scores:
+    - {max_years: 1, score: 15}
+    - {max_years: 2, score: 12}
+    - {max_years: 3, score: 8}
+    - {max_years: 5, score: 3}
+    - {max_years: 99, score: 0}
+  company_scores:  {soe_local: 10, soe_central: 10, foreign: 8, listed_private: 6, other: 2}
+
+  penalties:
+    dispatch: -40
+    overseas_travel: -25
+    wrong_role: -20
+    below_min_salary: -20
+    exp_over_5y: -15
+    pure_sales: -15
+    intern_post: -30
+
+  tiers:
+    A_must_apply: 70
+    B_consider: 50

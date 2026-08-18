@@ -1,0 +1,41 @@
+# 登录 Cookie —— 绝对不能提交，等同于你的账号凭证
+config/cookies/*.txt
+
+# 个人画像 —— 含真实姓名、学历、履历，不要提交
+config/profile.yaml
+!config/profile.example.yaml
+
+# LLM API Key —— 泄露就是真金白银的损失
+.env
+.env.*
+!.env.example
+
+# 数据库与采集数据
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 内部工作文档 —— 含真实姓名、本机路径与 Word 元数据（作者名），不要公开
+*.docx
+*.doc
+NIGHT_REPORT.md
+
+# 编辑器/工具的本地配置
+.claude/
+
+# 身份词表 —— 它列的正是要隐藏的内容，绝不能提交
+.publish-identity
